@@ -22,15 +22,17 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.22.3
           cache: npm
 
       - run: npm ci
       - run: npm test -- --watch=false
       - run: npm run build -- --base-href /StudyHubRepo/
 
-      - name: Add SPA route fallback
-        run: cp dist/StuddyHub/browser/index.html dist/StuddyHub/browser/404.html
+      - name: Prepare static site entry points
+        run: |
+          cp dist/StuddyHub/browser/index.csr.html dist/StuddyHub/browser/index.html
+          cp dist/StuddyHub/browser/index.html dist/StuddyHub/browser/404.html
 
       - uses: actions/configure-pages@v5
 
