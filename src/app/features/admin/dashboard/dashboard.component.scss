@@ -1,0 +1,45 @@
+.stat-card {
+  text-decoration: none;
+  color: inherit;
+  transition: background 150ms;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-high);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+mat-card-content {
+  padding-top: 12px;
+}
+
+.bar-row {
+  margin-bottom: 14px;
+}
+
+.bar-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.log-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+
+  mat-icon {
+    color: var(--mat-sys-primary);
+  }
+}

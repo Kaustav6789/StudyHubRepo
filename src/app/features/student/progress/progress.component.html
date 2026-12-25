@@ -1,0 +1,105 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>My Progress</h1>
+      <p>Track what you've completed across every subject.</p>
+    </div>
+    <button mat-stroked-button (click)="reset()" [disabled]="progress.stats().overall.done === 0">
+      <mat-icon>restart_alt</mat-icon> Reset progress
+    </button>
+  </div>
+
+  @if (study.loading()) {
+    <app-skeleton [count]="3" height="72px" />
+  } @else {
+    <mat-card appearance="outlined" class="overall">
+      <mat-card-content>
+        <div class="overall-head">
+          <div>
+            <div class="big">{{ progress.stats().overall.percent }}%</div>
+            <div class="muted">Overall completion</div>
+          </div>
+          <div class="muted">
+            {{ progress.stats().overall.done }} of {{ progress.stats().overall.total }} topics completed
+          </div>
+        </div>
+        <mat-progress-bar mode="determinate" [value]="progress.stats().overall.percent" />
+      </mat-card-content>
+    </mat-card>
+
+    <h2>By subject</h2>
+    @if (study.activeTree().length === 0) {
+      <app-empty-state icon="insights" title="No content yet" message="There are no subjects to track." />
+    } @else {
+      <mat-accordion multi>
+        @for (subject of study.activeTree(); track subject.id) {
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                <mat-icon class="subject-icon">{{ subject.icon }}</mat-icon>
+                <span>{{ subject.name }}</span>
+              </mat-panel-title>
+              <mat-panel-description>
+                {{ progress.subjectStat(subject.id).done }}/{{ progress.subjectStat(subject.id).total }}
+                ({{ progress.subjectStat(subject.id).percent }}%)
+              </mat-panel-description>
+            </mat-expansion-panel-header>
+
+            @for (module of subject.modules; track module.id) {
+              <div class="module-row">
+                <div class="module-head">
+                  <strong>{{ module.name }}</strong>
+                  <span class="small muted">
+                    {{ progress.moduleStat(module.id).done }}/{{ progress.moduleStat(module.id).total }}
+                  </span>
+                </div>
+                <mat-progress-bar mode="determinate" [value]="progress.moduleStat(module.id).percent" />
+
+                <div class="topic-list">
+                  @for (topic of module.topics; track topic.id) {
+                    <a class="topic-item" routerLink="/study" [queryParams]="{ subject: subject.id, module: module.id, topic: topic.id }">
+                      <mat-icon>{{ progress.isCompleted(topic.id) ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                      <span>{{ topic.title }}</span>
+                    </a>
+                  }
+                </div>
+              </div>
+            }
+          </mat-expansion-panel>
+        }
+      </mat-accordion>
+    }
+
+    <div class="two-col">
+      <mat-card appearance="outlined">
+        <mat-card-header><mat-card-title>Bookmarks ({{ progress.bookmarkedLocations().length }})</mat-card-title></mat-card-header>
+        <mat-card-content>
+          @for (loc of progress.bookmarkedLocations(); track loc.topic.id) {
+            <a class="topic-item" routerLink="/study" [queryParams]="{ subject: loc.subject.id, module: loc.module.id, topic: loc.topic.id }">
+              <mat-icon>bookmark</mat-icon>
+              <span>{{ loc.topic.title }}</span>
+              <span class="small muted">{{ loc.subject.name }} / {{ loc.module.name }}</span>
+            </a>
+          } @empty {
+            <app-empty-state icon="bookmark_border" title="No bookmarks" />
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined">
+        <mat-card-header><mat-card-title>Recently viewed</mat-card-title></mat-card-header>
+        <mat-card-content>
+          @for (loc of progress.recentLocations(); track loc.topic.id) {
+            <a class="topic-item" routerLink="/study" [queryParams]="{ subject: loc.subject.id, module: loc.module.id, topic: loc.topic.id }">
+              <mat-icon>article</mat-icon>
+              <span>{{ loc.topic.title }}</span>
+              <span class="small muted">{{ loc.subject.name }} / {{ loc.module.name }}</span>
+            </a>
+          } @empty {
+            <app-empty-state icon="history" title="Nothing viewed yet" />
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</div>

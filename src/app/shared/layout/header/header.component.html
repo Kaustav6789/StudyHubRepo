@@ -1,0 +1,136 @@
+<header class="header">
+  <div class="bar">
+    <div class="left">
+      <button
+        mat-icon-button
+        class="mobile-only"
+        [matMenuTriggerFor]="mobileNav"
+        aria-label="Open navigation menu"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <mat-menu #mobileNav="matMenu">
+        @for (link of navLinks(); track link.url) {
+          <a mat-menu-item [routerLink]="link.url">
+            <mat-icon>{{ link.icon }}</mat-icon>
+            <span>{{ link.label }}</span>
+          </a>
+        }
+      </mat-menu>
+
+      <a class="brand" routerLink="/" aria-label="StudyPortal home">
+        <span class="logo"><mat-icon>school</mat-icon></span>
+        <span class="brand-name">StudyPortal</span>
+      </a>
+    </div>
+
+    <mat-form-field class="search" subscriptSizing="dynamic" appearance="outline">
+      <mat-icon matPrefix>search</mat-icon>
+      <input
+        matInput
+        type="search"
+        placeholder="Search subjects, modules, topics"
+        aria-label="Search subjects, modules, topics"
+        [formControl]="searchControl"
+        [matAutocomplete]="auto"
+        (keydown.enter)="submitSearch()"
+      />
+      <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayResult" (optionSelected)="openResult($event.option.value)">
+        @for (result of searchResults(); track result.label + result.type + result.topicId + result.moduleId) {
+          <mat-option [value]="result">
+            <mat-icon>{{ result.icon }}</mat-icon>
+            <div class="result-text">
+              <div class="result-title">{{ result.label }}</div>
+              <div class="result-context">{{ result.context }}</div>
+            </div>
+          </mat-option>
+        }
+        @if (searchControl.value.trim().length > 0 && searchResults().length === 0) {
+          <mat-option disabled>No matching content found</mat-option>
+        }
+      </mat-autocomplete>
+    </mat-form-field>
+
+    <div class="right">
+      <button mat-icon-button (click)="theme.toggle()" [matTooltip]="theme.isDark() ? 'Switch to light theme' : 'Switch to dark theme'" aria-label="Toggle theme">
+        <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+
+      @if (auth.isAuthenticated()) {
+        <button
+          mat-icon-button
+          [matMenuTriggerFor]="notificationMenu"
+          (menuOpened)="notifications.markAllRead()"
+          [matBadge]="notifications.unreadCount()"
+          [matBadgeHidden]="notifications.unreadCount() === 0"
+          matBadgeColor="warn"
+          aria-label="Notifications"
+        >
+          <mat-icon>notifications</mat-icon>
+        </button>
+
+        <mat-menu #notificationMenu="matMenu" class="notification-menu">
+          <div class="notification-header">Notifications</div>
+          @for (item of notifications.items(); track item.id) {
+            <div mat-menu-item disabled class="notification-item">
+              <mat-icon>{{ item.icon }}</mat-icon>
+              <div>
+                <div>{{ item.message }}</div>
+                <div class="small muted">{{ item.timestamp | date: 'MMM d, h:mm a' }}</div>
+              </div>
+            </div>
+          } @empty {
+            <div mat-menu-item disabled>You're all caught up</div>
+          }
+        </mat-menu>
+
+        <button mat-button class="profile" [matMenuTriggerFor]="profileMenu">
+          <span class="avatar">{{ initials() }}</span>
+          <span class="desktop-only">{{ auth.currentUser()?.fullName }}</span>
+          <mat-icon>arrow_drop_down</mat-icon>
+        </button>
+
+        <mat-menu #profileMenu="matMenu">
+          <div class="profile-summary">
+            <div class="name">{{ auth.currentUser()?.fullName }}</div>
+            <div class="muted small">{{ auth.currentUser()?.email }}</div>
+            <span class="role-badge">{{ auth.currentRole() }}</span>
+          </div>
+          <a mat-menu-item routerLink="/profile">
+            <mat-icon>person</mat-icon>
+            <span>Profile &amp; Settings</span>
+          </a>
+          <a mat-menu-item routerLink="/progress">
+            <mat-icon>insights</mat-icon>
+            <span>My Progress</span>
+          </a>
+          @if (auth.currentRole() === 'Admin') {
+            <a mat-menu-item routerLink="/admin/dashboard">
+              <mat-icon>admin_panel_settings</mat-icon>
+              <span>Admin Panel</span>
+            </a>
+          }
+          <button mat-menu-item (click)="auth.logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Sign out</span>
+          </button>
+        </mat-menu>
+      } @else {
+        <a mat-button routerLink="/login">Log in</a>
+        <a mat-flat-button routerLink="/signup">Sign up</a>
+      }
+    </div>
+  </div>
+
+  @if (auth.isAuthenticated()) {
+    <nav class="subnav desktop-only" aria-label="Primary">
+      @for (link of navLinks(); track link.url) {
+        <a mat-button [routerLink]="link.url" routerLinkActive="active-link">
+          <mat-icon>{{ link.icon }}</mat-icon>
+          <span>{{ link.label }}</span>
+        </a>
+      }
+    </nav>
+  }
+</header>

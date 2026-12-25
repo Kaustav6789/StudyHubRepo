@@ -1,0 +1,25 @@
+<mat-sidenav-container class="admin-container">
+  <mat-sidenav #drawer class="admin-nav" [mode]="isMobile() ? 'over' : 'side'" [opened]="!isMobile()">
+    <div class="nav-title">Administration</div>
+    <mat-nav-list>
+      @for (link of links; track link.url) {
+        <a mat-list-item [routerLink]="link.url" routerLinkActive="active" (click)="isMobile() && drawer.close()">
+          <mat-icon matListItemIcon>{{ link.icon }}</mat-icon>
+          <span matListItemTitle>{{ link.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="admin-content">
+    @if (isMobile()) {
+      <div class="mobile-bar">
+        <button mat-icon-button (click)="drawer.toggle()" aria-label="Toggle admin menu">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <span>Admin menu</span>
+      </div>
+    }
+    <router-outlet />
+  </mat-sidenav-content>
+</mat-sidenav-container>

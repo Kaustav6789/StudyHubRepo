@@ -1,0 +1,46 @@
+<section class="hero">
+  <h1>Learn at your own pace with StudyPortal</h1>
+  <p>Explore subjects, read focused topics, take notes and track your progress, all in one place.</p>
+  <div class="hero-actions">
+    @if (auth.isAuthenticated()) {
+      <a mat-flat-button [routerLink]="auth.homeForRole(auth.currentRole())">Go to dashboard</a>
+      <a mat-stroked-button routerLink="/study">Browse subjects</a>
+    } @else {
+      <a mat-flat-button routerLink="/signup">Get started</a>
+      <a mat-stroked-button routerLink="/login">Log in</a>
+    }
+  </div>
+</section>
+
+<section class="page">
+  <div class="feature-grid">
+    @for (feature of features; track feature.title) {
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-icon mat-card-avatar class="feature-icon">{{ feature.icon }}</mat-icon>
+          <mat-card-title>{{ feature.title }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p>{{ feature.description }}</p>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+
+  <h2>Available subjects</h2>
+  @if (study.loading()) {
+    <app-skeleton [count]="3" height="64px" />
+  } @else {
+    <div class="subject-grid">
+      @for (subject of study.activeTree(); track subject.id) {
+        <div class="subject-chip">
+          <mat-icon>{{ subject.icon }}</mat-icon>
+          <div>
+            <strong>{{ subject.name }}</strong>
+            <div class="small muted">{{ subject.modules.length }} modules</div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>

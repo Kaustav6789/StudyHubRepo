@@ -1,0 +1,64 @@
+<div class="auth-page">
+  <mat-card class="auth-card" appearance="outlined">
+    @if (submitting()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <mat-card-header>
+      <div class="auth-icon"><mat-icon>lock</mat-icon></div>
+      <mat-card-title>Welcome back</mat-card-title>
+      <mat-card-subtitle>Sign in to continue learning</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
+        <mat-form-field appearance="outline">
+          <mat-label>Username</mat-label>
+          <input matInput formControlName="username" autocomplete="username" />
+          <mat-icon matSuffix>person</mat-icon>
+          @if (form.controls.username.hasError('required')) {
+            <mat-error>Username is required</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Password</mat-label>
+          <input
+            matInput
+            [type]="hidePassword() ? 'password' : 'text'"
+            formControlName="password"
+            autocomplete="current-password"
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="hidePassword.set(!hidePassword())"
+            [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'"
+          >
+            <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          @if (form.controls.password.hasError('required')) {
+            <mat-error>Password is required</mat-error>
+          }
+        </mat-form-field>
+
+        <button mat-flat-button type="submit" [disabled]="submitting()">Sign in</button>
+
+        <a mat-button class="auth-link" routerLink="/forgot-password">Forgot password?</a>
+      </form>
+
+      <div class="demo">
+        <span class="small muted">Demo accounts</span>
+        <div>
+          <button mat-stroked-button type="button" (click)="fillDemo('admin', 'admin')">Admin</button>
+          <button mat-stroked-button type="button" (click)="fillDemo('student', 'student')">Student</button>
+        </div>
+      </div>
+    </mat-card-content>
+
+    <mat-card-footer class="auth-footer">
+      New here? <a routerLink="/signup">Create an account</a>
+    </mat-card-footer>
+  </mat-card>
+</div>

@@ -1,0 +1,108 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p>Overview of content, learners and recent activity.</p>
+    </div>
+  </div>
+
+  @if (study.loading()) {
+    <app-skeleton [count]="3" height="88px" />
+  } @else {
+    <div class="stat-grid">
+      <a class="stat-card" routerLink="/admin/subjects">
+        <div class="stat-icon"><mat-icon>menu_book</mat-icon></div>
+        <div>
+          <div class="stat-value">{{ study.subjects().length }}</div>
+          <div class="stat-label">Subjects</div>
+        </div>
+      </a>
+
+      <a class="stat-card" routerLink="/admin/modules">
+        <div class="stat-icon"><mat-icon>folder</mat-icon></div>
+        <div>
+          <div class="stat-value">{{ study.modules().length }}</div>
+          <div class="stat-label">Modules</div>
+        </div>
+      </a>
+
+      <a class="stat-card" routerLink="/admin/topics">
+        <div class="stat-icon"><mat-icon>article</mat-icon></div>
+        <div>
+          <div class="stat-value">{{ study.topics().length }}</div>
+          <div class="stat-label">Topics</div>
+        </div>
+      </a>
+
+      <a class="stat-card" routerLink="/admin/users">
+        <div class="stat-icon"><mat-icon>group</mat-icon></div>
+        <div>
+          <div class="stat-value">{{ users.counts().students }}/{{ users.counts().total }}</div>
+          <div class="stat-label">Students / Total users</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="grid">
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>Topics by subject</mat-card-title>
+          <mat-card-subtitle>Active and inactive items across the portal</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          @for (bar of subjectBars(); track bar.label) {
+            <div class="bar-row">
+              <div class="bar-head">
+                <span>{{ bar.label }}</span>
+                <span class="small muted">{{ bar.count }} topics</span>
+              </div>
+              <mat-progress-bar mode="determinate" [value]="bar.percent" />
+            </div>
+          } @empty {
+            <app-empty-state icon="menu_book" title="No subjects" />
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>Learner activity</mat-card-title>
+          <mat-card-subtitle>Recorded actions by type</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          @for (bar of activityBars(); track bar.label) {
+            <div class="bar-row">
+              <div class="bar-head">
+                <span>{{ bar.label }}</span>
+                <span class="small muted">{{ bar.count }}</span>
+              </div>
+              <mat-progress-bar mode="determinate" [value]="bar.percent" />
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined" class="wide">
+        <mat-card-header>
+          <mat-card-title>Recent activity</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @for (log of activity.recent(6); track log.id) {
+            <div class="log-row">
+              <mat-icon>{{ icons[log.action] }}</mat-icon>
+              <div>
+                <div>{{ log.details }}</div>
+                <div class="small muted">{{ log.username }} &middot; {{ log.timestamp | date: 'MMM d, h:mm a' }}</div>
+              </div>
+            </div>
+          } @empty {
+            <app-empty-state icon="history" title="No activity yet" message="Actions will be recorded here as they happen." />
+          }
+        </mat-card-content>
+        <mat-card-actions>
+          <a mat-button routerLink="/admin/audit-logs">View all logs</a>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  }
+</div>

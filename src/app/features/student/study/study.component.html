@@ -1,0 +1,176 @@
+<div class="study-layout">
+  <aside class="panel subjects">
+    <div class="panel-header">Subjects</div>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="panel-search">
+      <mat-label>Filter subjects</mat-label>
+      <input matInput [formControl]="subjectFilter" />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    @if (study.loading()) {
+      <app-skeleton [count]="4" height="44px" />
+    } @else {
+      <mat-nav-list>
+        @for (subject of filteredSubjects(); track subject.id) {
+          <a
+            mat-list-item
+            [activated]="subject.id === study.selectedSubject()?.id"
+            (click)="selectSubject(subject.id)"
+          >
+            <mat-icon matListItemIcon>{{ subject.icon }}</mat-icon>
+            <span matListItemTitle>{{ subject.name }}</span>
+            <span matListItemLine>{{ progress.subjectStat(subject.id).percent }}%</span>
+          </a>
+        } @empty {
+          <app-empty-state icon="search_off" title="No subjects" message="Try a different search." />
+        }
+      </mat-nav-list>
+    }
+  </aside>
+
+  <section class="panel modules">
+    <div class="panel-header">Modules</div>
+
+    @if (study.selectedSubject(); as subject) {
+      <p class="small muted">{{ subject.description }}</p>
+
+      @if (study.loading()) {
+        <app-skeleton [count]="3" height="56px" />
+      } @else {
+        <mat-nav-list>
+          @for (module of subject.modules; track module.id) {
+            <a
+              mat-list-item
+              [activated]="module.id === study.selectedModule()?.id"
+              (click)="selectModule(module.id)"
+            >
+              <mat-icon matListItemIcon>folder</mat-icon>
+              <span matListItemTitle>{{ module.name }}</span>
+              <span matListItemLine>{{ progress.moduleStat(module.id).percent }}% · {{ module.topics.length }} topics</span>
+            </a>
+          } @empty {
+            <app-empty-state icon="folder_off" title="No modules" message="This subject has no modules yet." />
+          }
+        </mat-nav-list>
+      }
+    } @else {
+      <app-empty-state icon="menu_book" title="Select a subject" message="Choose a subject and module to start studying." />
+    }
+  </section>
+
+  <main class="panel content">
+    @if (study.loading()) {
+      <app-skeleton [count]="4" height="32px" />
+    } @else if (study.selectedModule(); as module) {
+      <div class="topic-bar">
+        <mat-tab-group
+          class="topic-tabs"
+          [selectedIndex]="selectedTopicIndex()"
+          (selectedIndexChange)="selectTopicAt($event)"
+        >
+          @for (topic of module.topics; track topic.id) {
+            <mat-tab>
+              <ng-template mat-tab-label>
+                @if (progress.isCompleted(topic.id)) {
+                  <mat-icon class="done-icon">check_circle</mat-icon>
+                }
+                <span>{{ topic.title }}</span>
+              </ng-template>
+            </mat-tab>
+          }
+        </mat-tab-group>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="topic-select">
+          <mat-label>Topic</mat-label>
+          <mat-select [value]="study.selectedTopic()?.id" (selectionChange)="selectTopic($event.value)">
+            @for (topic of module.topics; track topic.id) {
+              <mat-option [value]="topic.id">{{ topic.title }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      @if (study.selectedTopic(); as topic) {
+        <article class="topic-panel">
+          <header class="topic-header">
+            <div>
+              <h1>{{ topic.title }}</h1>
+              <p class="muted">{{ topic.description }}</p>
+            </div>
+
+            <div class="topic-actions">
+              <button
+                mat-icon-button
+                (click)="toggleBookmark(topic.id)"
+                [matTooltip]="progress.isBookmarked(topic.id) ? 'Remove bookmark' : 'Bookmark topic'"
+                [attr.aria-label]="progress.isBookmarked(topic.id) ? 'Remove bookmark' : 'Bookmark topic'"
+              >
+                <mat-icon>{{ progress.isBookmarked(topic.id) ? 'bookmark' : 'bookmark_border' }}</mat-icon>
+              </button>
+
+              <button
+                mat-flat-button
+                [class.completed]="progress.isCompleted(topic.id)"
+                (click)="toggleComplete(topic.id)"
+              >
+                <mat-icon>{{ progress.isCompleted(topic.id) ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                <span>{{ progress.isCompleted(topic.id) ? 'Completed' : 'Mark complete' }}</span>
+              </button>
+            </div>
+          </header>
+
+          <div class="study-content" [innerHTML]="topic.content"></div>
+
+          @if (topic.objectives.length) {
+            <section class="sub-section">
+              <h3><mat-icon>flag</mat-icon> Learning objectives</h3>
+              <ul>
+                @for (obj of topic.objectives; track obj) {
+                  <li>{{ obj }}</li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (topic.resources.length) {
+            <section class="sub-section">
+              <h3><mat-icon>link</mat-icon> Resources</h3>
+              <ul>
+                @for (url of topic.resources; track url) {
+                  <li><a [href]="url" target="_blank" rel="noopener">{{ url }}</a></li>
+                }
+              </ul>
+            </section>
+          }
+
+          <section class="sub-section">
+            <h3><mat-icon>edit_note</mat-icon> My notes</h3>
+            <mat-form-field appearance="outline" class="note-field">
+              <mat-label>Personal notes for this topic</mat-label>
+              <textarea matInput [formControl]="noteControl" placeholder="Write key takeaways or questions..."></textarea>
+            </mat-form-field>
+            <div class="note-actions">
+              <button mat-stroked-button type="button" (click)="saveNote(topic.id)" [disabled]="noteControl.pristine">
+                Save note
+              </button>
+            </div>
+          </section>
+
+          <nav class="prev-next" aria-label="Topic navigation">
+            <button mat-stroked-button (click)="stepTopic(-1)" [disabled]="!canStep(-1)">
+              <mat-icon>arrow_back</mat-icon> Previous topic
+            </button>
+            <button mat-stroked-button (click)="stepTopic(1)" [disabled]="!canStep(1)">
+              Next topic <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+            </button>
+          </nav>
+        </article>
+      } @else {
+        <app-empty-state icon="article" title="No topics yet" message="This module doesn't have any published topics." />
+      }
+    } @else {
+      <app-empty-state icon="menu_book" title="Select a subject" message="Choose a subject and module to start studying." />
+    }
+  </main>
+</div>

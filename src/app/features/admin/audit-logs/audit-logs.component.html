@@ -1,0 +1,72 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Audit Logs</h1>
+      <p>A record of administrative and learner activity.</p>
+    </div>
+    <button mat-stroked-button (click)="clear()" [disabled]="!dataSource.data.length">
+      <mat-icon>delete_sweep</mat-icon> Clear logs
+    </button>
+  </div>
+
+  <div class="toolbar-row">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Search</mat-label>
+      <input matInput [formControl]="searchControl" />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Action</mat-label>
+      <mat-select [formControl]="actionControl">
+        <mat-option value="">All actions</mat-option>
+        @for (action of actions; track action) {
+          <mat-option [value]="action">{{ action }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="table-wrap">
+    <table mat-table [dataSource]="dataSource" matSort matSortActive="timestamp" matSortDirection="desc">
+      <ng-container matColumnDef="timestamp">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>When</th>
+        <td mat-cell *matCellDef="let log">{{ log.timestamp | date: 'MMM d, y · h:mm a' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="username">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>User</th>
+        <td mat-cell *matCellDef="let log">{{ log.username }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="action">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Action</th>
+        <td mat-cell *matCellDef="let log">
+          <mat-icon class="row-icon">{{ iconFor(log.action) }}</mat-icon>
+          <span>{{ log.action }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="entity">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Entity</th>
+        <td mat-cell *matCellDef="let log">{{ log.entity }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="details">
+        <th mat-header-cell *matHeaderCellDef>Details</th>
+        <td mat-cell *matCellDef="let log">{{ log.details }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td [attr.colspan]="columns.length">
+          <app-empty-state icon="history" title="No activity yet" message="Activity will be recorded here as it happens." />
+        </td>
+      </tr>
+    </table>
+
+    <mat-paginator [pageSizeOptions]="[15, 30, 60]" showFirstLastButtons aria-label="Select page of log entries" />
+  </div>
+</div>

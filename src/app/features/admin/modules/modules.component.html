@@ -1,0 +1,110 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Modules</h1>
+      <p>Manage the sub-menus under each subject. Choose a subject to drag and reorder its modules.</p>
+    </div>
+    <button mat-flat-button (click)="add()" [disabled]="!study.subjects().length">
+      <mat-icon>add</mat-icon> Add module
+    </button>
+  </div>
+
+  <div class="toolbar-row">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Subject</mat-label>
+      <mat-select [formControl]="subjectFilter">
+        <mat-option [value]="0">All subjects</mat-option>
+        @for (subject of study.subjects(); track subject.id) {
+          <mat-option [value]="subject.id">{{ subject.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Search modules</mat-label>
+      <input matInput [formControl]="searchControl" />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    @if (!canReorder()) {
+      <span class="small muted">Select a subject and clear search and sorting to reorder.</span>
+    }
+  </div>
+
+  @if (study.loading()) {
+    <app-skeleton [count]="4" height="52px" />
+  } @else {
+    <div class="table-wrap">
+      <table mat-table [dataSource]="dataSource" matSort cdkDropList (cdkDropListDropped)="drop($event)">
+        <ng-container matColumnDef="drag">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let row">
+            <mat-icon cdkDragHandle class="drag-handle" [class.disabled]="!canReorder()" aria-label="Drag to reorder">
+              drag_indicator
+            </mat-icon>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="order">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="displayOrder">#</th>
+          <td mat-cell *matCellDef="let row">{{ row.displayOrder }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Module</th>
+          <td mat-cell *matCellDef="let row">
+            <strong>{{ row.name }}</strong>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="subject">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="subjectName">Subject</th>
+          <td mat-cell *matCellDef="let row">{{ row.subjectName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="topics">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="topicCount">Topics</th>
+          <td mat-cell *matCellDef="let row">{{ row.topicCount }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="active">
+          <th mat-header-cell *matHeaderCellDef>Visible</th>
+          <td mat-cell *matCellDef="let row">
+            <mat-slide-toggle
+              [checked]="row.active"
+              (change)="toggleActive(row, $event.checked)"
+              [attr.aria-label]="'Toggle ' + row.name"
+            />
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="actions"></th>
+          <td mat-cell *matCellDef="let row" class="actions">
+            <button mat-icon-button (click)="edit(row)" [attr.aria-label]="'Edit ' + row.name">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="remove(row)" [attr.aria-label]="'Delete ' + row.name">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns" cdkDrag [cdkDragDisabled]="!canReorder()"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td [attr.colspan]="columns.length">
+            <app-empty-state
+              icon="folder"
+              title="No modules found"
+              [message]="filterValue() ? 'No modules match your search.' : 'Add a module to a subject to get started.'"
+            />
+          </td>
+        </tr>
+      </table>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons aria-label="Select page of modules" />
+    </div>
+  }
+</div>
